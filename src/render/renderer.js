@@ -180,8 +180,10 @@ function romanToken(type, r) {
   g.fillStyle = type === 'titus' ? '#c9a3e0' : '#e9b9a0';
   g.fillRect(0, 0, size, size);
   if (custom) {
-    const scale = (r * 2.2) / Math.min(custom.width, custom.height);
-    g.drawImage(custom, cx - (custom.width * scale) / 2, cx - r, custom.width * scale, custom.height * scale);
+    // Портрет 512×512, лицо около 58% высоты: увеличиваем и центрируем по лицу.
+    const size = type === 'ballista' ? r * 2.3 : r * 2.7;
+    const fy = type === 'ballista' ? 0.5 : 0.56;
+    g.drawImage(custom, cx - size / 2, cx - size * fy, size, size);
   } else if (s.extra === 'ballista') {
     g.fillStyle = '#c69a5a'; g.fillRect(0, 0, size, size);
     g.strokeStyle = '#5b3b1c'; g.lineWidth = r * 0.18;
