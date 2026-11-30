@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0f2350">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="referrer" content="no-referrer">
+  <title>שומרי ירושלים</title>
+  <link rel="icon" href="assets/logo/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="app">
+      <!-- Экран загрузки -->
+      <section id="screen-loading" class="screen active">
+        <div class="loading-art"></div>
+        <div class="loading-panel">
+          <div class="progress"><div class="progress-fill" id="load-fill"></div></div>
+          <div class="loading-text" id="load-text"></div>
+        </div>
+      </section>
+
+      <!-- Главное меню -->
+      <section id="screen-menu" class="screen">
+        <header class="menu-top">
+          <div class="chip coins-chip"><span class="coin-icon"></span><span id="menu-coins">0</span></div>
+          <div class="menu-toggles">
+            <button class="icon-btn" id="btn-sound" aria-label="sound"></button>
+            <button class="icon-btn" id="btn-music" aria-label="music"></button>
+          </div>
+        </header>
+        <img class="menu-logo" id="menu-logo" alt="">
+        <div class="best-wave" id="menu-best"></div>
+        <h2 class="section-title" id="menu-heroes-title"></h2>
+        <div class="hero-grid" id="hero-grid"></div>
+        <div class="menu-actions">
+          <button class="btn btn-play" id="btn-play"></button>
+          <button class="btn btn-secondary" id="btn-foes"></button>
+        </div>
+      </section>
+
+      <!-- Экран героя -->
+      <section id="screen-hero" class="screen scroll">
+        <button class="btn btn-back" id="hero-back"></button>
+        <div class="hero-card-big" id="hero-big"></div>
+      </section>
+
+      <!-- Экран врагов -->
+      <section id="screen-foes" class="screen scroll">
+        <button class="btn btn-back" id="foes-back"></button>
+        <div id="foes-body"></div>
+      </section>
+
+      <!-- Бой -->
+      <section id="screen-battle" class="screen">
+        <header class="battle-top">
+          <button class="icon-btn" id="btn-pause" aria-label="pause"></button>
+          <div class="wave-label" id="wave-label"></div>
+          <div class="chip coins-chip"><span class="coin-icon"></span><span id="battle-coins">0</span></div>
+        </header>
+        <canvas id="arena" width="720" height="1000"></canvas>
+        <div class="banner" id="banner"></div>
+        <footer class="hand-area">
+          <div class="elixir-row">
+            <div class="elixir-drop"><span id="elixir-num">5</span></div>
+            <div class="elixir-bar"><div class="elixir-fill" id="elixir-fill"></div><div class="elixir-ticks"></div></div>
+          </div>
+          <div class="hand-row">
+            <div class="next-card"><div class="next-label" id="next-label"></div><div class="next-img" id="next-img"></div></div>
+            <div class="hand" id="hand"></div>
+          </div>
+        </footer>
+        <div class="drag-ghost" id="drag-ghost"></div>
+      </section>
+
+      <!-- Оверлеи -->
+      <div class="overlay" id="versus"><img id="versus-img" alt=""></div>
+      <div class="overlay dim" id="tutorial"><div class="panel"><p id="tut-text"></p><div class="tut-dots" id="tut-dots"></div><button class="btn btn-play small" id="tut-next"></button></div></div>
+      <div class="overlay dim" id="pause"><div class="panel"><h2 id="pause-title"></h2><button class="btn btn-play small" id="btn-resume"></button><button class="btn btn-secondary small" id="btn-quit"></button></div></div>
+      <div class="overlay dim" id="result"><div class="panel result-panel"><h1 id="result-title"></h1><p id="result-text"></p><p id="result-waves"></p><p class="result-coins" id="result-coins"></p><p class="result-best" id="result-best"></p><button class="btn btn-play small" id="btn-again"></button><button class="btn btn-secondary small" id="btn-menu"></button></div></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
