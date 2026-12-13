@@ -102,7 +102,7 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; }
 .card[data-card="suleiman"] img { width: 110%; }
 .card[data-card="yehuda-maccabi"] img { width: 122%; bottom: -21%; left: 52%; }
 .card[data-card="herod"] img { width: 112%; }
-.card[data-card="bar-kokhba"] img { width: 118%; left: 47%; }
+.card[data-card="bar-kokhba"] img { width: 112%; }
 .card[data-card="menorah-light"] img { width: 92%; bottom: 16%; }
 .card .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(rgba(10,25,60,0), rgba(10,25,60,0.92) 55%); pointer-events: none; }
 .card .cost {
