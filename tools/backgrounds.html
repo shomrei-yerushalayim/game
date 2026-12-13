@@ -1,0 +1,141 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>backgrounds</title>
+<style>body{margin:0;background:#222}canvas{display:block}</style></head>
+<body>
+<canvas id="lobby" width="720" height="1280"></canvas>
+<canvas id="card" width="300" height="400"></canvas>
+<canvas id="spell" width="300" height="400"></canvas>
+<script type="module">
+// Генератор фонов меню и карточек (рисуется кодом, своё). Сохранить: node tools/make-backgrounds.cjs
+import { INK, rr, shade, fillShaded, seeded } from '../src/render/paint.js';
+
+function sky(g, w, h, top, mid, low, horizon) {
+  const s = g.createLinearGradient(0, 0, 0, horizon);
+  s.addColorStop(0, top); s.addColorStop(0.6, mid); s.addColorStop(1, low);
+  g.fillStyle = s; g.fillRect(0, 0, w, h);
+}
+
+function rays(g, cx, cy, n, len, color) {
+  g.save(); g.translate(cx, cy);
+  for (let i = 0; i < n; i++) {
+    g.rotate((Math.PI * 2) / n);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(len, -len * 0.09); g.lineTo(len, len * 0.09); g.closePath();
+    g.fillStyle = color; g.fill();
+  }
+  g.restore();
+}
+
+function hills(g, w, y, color, amp, seed) {
+  const rnd = seeded(seed);
+  g.beginPath(); g.moveTo(0, y + 400);
+  g.lineTo(0, y);
+  for (let x = 0; x <= w; x += w / 6) g.quadraticCurveTo(x + w / 12, y - amp * rnd(), x + w / 6, y + amp * 0.2 * rnd());
+  g.lineTo(w, y + 400); g.closePath();
+  g.fillStyle = color; g.fill();
+}
+
+// Стены Старого города: зубцы, башня Давида, ворота.
+function walls(g, x1, x2, base, h, s, color) {
+  const top = base - h;
+  g.beginPath(); g.rect(x1, top, x2 - x1, h);
+  fillShaded(g, color, top, base, { line: 3 * s, light: 0.15, dark: -0.25 });
+  for (let x = x1; x < x2 - 6 * s; x += 18 * s) {
+    g.beginPath(); rr(g, x + 2 * s, top - 10 * s, 11 * s, 12 * s, 2 * s);
+    fillShaded(g, color, top - 10 * s, top + 2 * s, { line: 2.5 * s, light: 0.2, dark: -0.05 });
+  }
+  g.strokeStyle = 'rgba(90,60,25,0.35)'; g.lineWidth = 1.5 * s;
+  for (let y = top + 12 * s; y < base; y += 12 * s) { g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); }
+}
+
+function tower(g, cx, base, w, h, s, color, dome) {
+  const x = cx - w / 2;
+  const top = base - h;
+  g.beginPath(); g.rect(x, top, w, h);
+  fillShaded(g, color, top, base, { line: 3 * s, light: 0.2, dark: -0.25 });
+  g.fillStyle = 'rgba(60,40,15,0.6)';
+  for (const [dx, dy] of [[0.3, 0.3], [0.6, 0.3], [0.45, 0.6]]) { g.beginPath(); rr(g, x + w * dx - 3 * s, top + h * dy, 6 * s, 12 * s, 3 * s); g.fill(); }
+  for (let k = 0; k < 4; k++) {
+    g.beginPath(); rr(g, x - 3 * s + k * (w + 6 * s) / 4, top - 10 * s, (w + 6 * s) / 4 - 3 * s, 12 * s, 2 * s);
+    fillShaded(g, color, top - 10 * s, top + 2 * s, { line: 2.5 * s, light: 0.25 });
+  }
+  if (dome) {
+    g.beginPath(); g.rect(cx - w * 0.18, top - 46 * s, w * 0.36, 36 * s);
+    fillShaded(g, color, top - 46 * s, top - 10 * s, { line: 2.5 * s, light: 0.2, dark: -0.2 });
+    g.beginPath(); g.arc(cx, top - 46 * s, w * 0.2, Math.PI, 0); g.closePath();
+    fillShaded(g, '#9aa7b4', top - 46 * s - w * 0.2, top - 46 * s, { line: 2.5 * s, light: 0.35 });
+  }
+}
+
+function gate(g, cx, base, w, h, s, color) {
+  tower(g, cx, base, w, h, s, color, false);
+  g.beginPath(); g.moveTo(cx - w * 0.22, base); g.lineTo(cx - w * 0.22, base - h * 0.45); g.arc(cx, base - h * 0.45, w * 0.22, Math.PI, 0); g.lineTo(cx + w * 0.22, base); g.closePath();
+  g.fillStyle = '#3a2412'; g.fill(); g.lineWidth = 2.5 * s; g.strokeStyle = INK; g.stroke();
+}
+
+function cypress(g, x, base, h, s) {
+  g.beginPath(); g.ellipse(x, base - h / 2, h * 0.16, h / 2, 0, 0, Math.PI * 2);
+  fillShaded(g, '#3f7d33', base - h, base, { line: 2.5 * s, light: 0.2, dark: -0.3 });
+}
+
+function olive(g, x, y, s) {
+  g.beginPath(); g.moveTo(x - 6 * s, y + 40 * s); g.quadraticCurveTo(x - 2 * s, y + 15 * s, x - 8 * s, y - 2 * s); g.lineTo(x + 6 * s, y - 2 * s); g.quadraticCurveTo(x + 4 * s, y + 18 * s, x + 8 * s, y + 40 * s); g.closePath();
+  fillShaded(g, '#8a6a44', y, y + 40 * s, { line: 2.5 * s });
+  for (const [dx, dy, r] of [[-18, -8, 17], [16, -10, 17], [0, -22, 19], [-4, 0, 15]]) {
+    g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2);
+    fillShaded(g, '#7f9c4f', y + (dy - r) * s, y + (dy + r) * s, { line: 2 * s, light: 0.25, dark: -0.25 });
+  }
+}
+
+function skyline(g, w, base, s, color) {
+  walls(g, 0, w, base, 70 * s, s, color);
+  tower(g, w * 0.18, base, 70 * s, 150 * s, s, color, true); // башня Давида
+  gate(g, w * 0.55, base, 90 * s, 110 * s, s, color);         // Яффские ворота
+  tower(g, w * 0.86, base, 60 * s, 115 * s, s, color, false);
+}
+
+// ---------- Лобби ----------
+{
+  const g = document.getElementById('lobby').getContext('2d');
+  const W = 720; const H = 1280;
+  sky(g, W, H, '#16357e', '#3f6fd0', '#ffc27a', 900);
+  // солнце и лучи за логотипом
+  const sg = g.createRadialGradient(360, 230, 10, 360, 230, 420);
+  sg.addColorStop(0, 'rgba(255,240,180,0.55)'); sg.addColorStop(1, 'rgba(255,240,180,0)');
+  g.fillStyle = sg; g.fillRect(0, 0, W, H);
+  rays(g, 360, 230, 18, 900, 'rgba(255,255,255,0.05)');
+  // облака
+  for (const [x, y, k] of [[110, 420, 1], [600, 380, 0.8], [520, 560, 0.7], [160, 610, 0.6]]) {
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    for (const [dx, dy, r] of [[0, 0, 34], [36, 6, 26], [-34, 8, 24], [10, -18, 26]]) { g.beginPath(); g.arc(x + dx * k, y + dy * k, r * k, 0, Math.PI * 2); g.fill(); }
+  }
+  hills(g, W, 860, '#c9a46a', 60, 3);
+  skyline(g, W, 960, 1.4, '#e7cf98');
+  hills(g, W, 990, '#7fae4b', 40, 9);
+  hills(g, W, 1060, '#5f9a3a', 50, 4);
+  cypress(g, 70, 1010, 140, 1.2); cypress(g, 650, 1020, 120, 1.2); cypress(g, 600, 1000, 90, 1.2);
+  olive(g, 130, 1050, 1.6); olive(g, 590, 1070, 1.4);
+  // затемнение, чтобы карточки и кнопки читались
+  const d = g.createLinearGradient(0, 0, 0, H);
+  d.addColorStop(0, 'rgba(8,20,55,0.25)'); d.addColorStop(0.35, 'rgba(8,20,55,0.35)'); d.addColorStop(0.72, 'rgba(8,20,55,0.15)'); d.addColorStop(1, 'rgba(8,20,55,0.75)');
+  g.fillStyle = d; g.fillRect(0, 0, W, H);
+}
+
+// ---------- Карточки ----------
+function cardBg(id, top, mid, low, wallColor, glow) {
+  const g = document.getElementById(id).getContext('2d');
+  const W = 300; const H = 400;
+  sky(g, W, H, top, mid, low, 300);
+  const sg = g.createRadialGradient(150, 150, 5, 150, 150, 220);
+  sg.addColorStop(0, glow); sg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = sg; g.fillRect(0, 0, W, H);
+  rays(g, 150, 150, 14, 400, 'rgba(255,255,255,0.08)');
+  skyline(g, W, 300, 0.7, wallColor);
+  g.fillStyle = shade(wallColor, -0.35); g.fillRect(0, 300, W, 100);
+  const v = g.createRadialGradient(150, 200, 120, 150, 200, 280);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,30,0.45)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+}
+cardBg('card', '#1d4fae', '#4f8ff0', '#bfe0ff', '#d9c08a', 'rgba(255,255,255,0.5)');
+cardBg('spell', '#7a4a00', '#d99a1a', '#ffe9a0', '#e8c070', 'rgba(255,250,210,0.8)');
+window.done = true;
+</script></body></html>

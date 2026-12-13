@@ -7,7 +7,9 @@ let musicTimer = null;
 const state = { sound: true, music: true };
 
 export function unlock() {
-  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  // iPhone: тип «playback» — звук игры слышен и при включённом беззвучном режиме, как у видео.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* старый Safari */ }
+  if (ctx) { resumeAudio(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   ctx = new AC();
@@ -17,6 +19,16 @@ export function unlock() {
   musicGain = ctx.createGain();
   musicGain.gain.value = 0.16;
   musicGain.connect(master);
+}
+
+// Телефон «усыпляет» звук, когда сворачиваешь браузер или переключаешься в другое приложение
+// (состояние suspended или interrupted). Будим его при возвращении и при любом касании.
+export function resumeAudio() {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
+}
+if (typeof document !== 'undefined') {
+  for (const type of ['pointerdown', 'touchend', 'click']) document.addEventListener(type, () => { if (ctx) resumeAudio(); }, { passive: true, capture: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) resumeAudio(); });
 }
 
 export function setSound(on) { state.sound = on; }

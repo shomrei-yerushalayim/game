@@ -42,7 +42,7 @@ async function boot() {
   await loadAll((k) => { $('#load-fill').style.width = `${Math.round(k * 100)}%`; });
   $('#load-text').textContent = T.tapToStart;
   await new Promise((resolve) => {
-    $('#screen-loading').addEventListener('pointerup', resolve, { once: true });
+    $('#screen-loading').addEventListener('click', resolve, { once: true });
   });
   unlock();
   applyAudioPrefs();
