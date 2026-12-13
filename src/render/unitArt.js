@@ -8,6 +8,7 @@ import { ARENA } from '../data/arena.js';
 // off — что в другой руке, head — убор, beard — борода, brows — «злые» брови.
 const LOOKS = {
   'yehuda-maccabi': { skin: '#e2a878', body: '#c62828', trim: '#f2c14e', legs: '#6b4a2e', cape: '#8e1b1b', weapon: 'sword', off: 'round', head: 'band', hair: '#3b2416', beard: '#3b2416' },
+  'bar-kokhba': { skin: '#d9a070', body: '#6b7f3a', trim: '#c9a227', armor: '#9a6a3a', legs: '#4e3a22', cape: '#a8763e', weapon: 'bigsword', head: 'starband', hair: '#24160d', beard: '#24160d' },
   'king-david': { skin: '#efc29a', body: '#2456b8', trim: '#f2c14e', armor: '#e3b23c', legs: '#5a3d22', cape: '#1d3f8f', weapon: 'bigsword', head: 'crown', hair: '#7a4a24', beard: '#7a4a24' },
   'jerusalem-guardian': { skin: '#cbb994', body: '#bfae8e', trim: '#f2c14e', legs: '#9e8d6c', cape: '#2a55b5', weapon: 'hammer', off: 'tower', head: 'stone', stone: true },
   'shofar-blower': { skin: '#e2a878', body: '#f4f1e8', stripes: '#2f5fb8', legs: '#6b4a2e', weapon: 'shofar', head: 'tallit', hair: '#2b1d12', beard: '#2b1d12' },
@@ -202,6 +203,11 @@ function head(g, L, e, t) {
       g.fillStyle = '#f2c14e'; g.fillRect(-R, hy - 9, 2 * R, 3.5);
       break;
     case 'crown': hair(g, L.hair, R, hy); crown(g, hy - R + 1, 1); break;
+    case 'starband':
+      hair(g, L.hair, R, hy);
+      g.fillStyle = '#7a4a20'; g.fillRect(-R, hy - 9, 2 * R, 3.5);
+      star(g, 3, hy - 8, 4.2);
+      break;
     case 'stone': crown(g, hy - R + 1, 0.8); break;
     case 'tallit': break;
     case 'oldman':
@@ -245,6 +251,17 @@ function head(g, L, e, t) {
       break;
     default: break;
   }
+}
+
+export function star(g, x, y, r) {
+  g.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const rr2 = k % 2 ? r * 0.45 : r;
+    g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2);
+  }
+  g.closePath();
+  g.fillStyle = '#ffd95a'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke();
 }
 
 function hair(g, color, R, hy) {

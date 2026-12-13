@@ -4,7 +4,7 @@ import { CARDS } from '../data/cards.js';
 import { img } from '../assets.js';
 import { T } from '../i18n/he.js';
 import { buildBackground, buildTemple, drawLive, drawTempleLive, flame } from './arenaArt.js';
-import { drawUnitFigure, drawGhost } from './unitArt.js';
+import { drawUnitFigure, drawGhost, star } from './unitArt.js';
 import { INK, rr, fillShaded, shade } from './paint.js';
 
 const W = ARENA.w;
@@ -395,6 +395,13 @@ function drawFx(ctx, fx, dt) {
       ctx.globalAlpha = 1 - k;
       ctx.fillStyle = f.team === 'player' ? '#7fd0ff' : '#ffd95a';
       ctx.beginPath(); ctx.arc(f.x, f.y - 20 - k * 50, 4, 0, Math.PI * 2); ctx.fill();
+    } else if (f.type === 'star') {
+      // «Удар звезды» Бар-Кохбы: золотая волна и звезда
+      ctx.globalAlpha = 1 - k;
+      ctx.strokeStyle = '#ffd95a'; ctx.lineWidth = 6 * (1 - k) + 1;
+      const rad = 10 + k * (f.radius || 80);
+      ctx.beginPath(); ctx.ellipse(f.x, f.y + 8, rad, rad * 0.75, 0, 0, Math.PI * 2); ctx.stroke();
+      star(ctx, f.x, f.y - 20 - k * 30, 14 + k * 10);
     } else if (f.type === 'ring') {
       ctx.globalAlpha = 1 - k;
       ctx.strokeStyle = f.color || '#ffd700'; ctx.lineWidth = 5 * (1 - k) + 1;

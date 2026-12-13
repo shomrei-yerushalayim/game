@@ -231,6 +231,17 @@ function kill(sim, e) {
 function strike(sim, u, target) {
   let amount = u.dmg * u.buffs.dmg;
   if (u.charged) { amount *= u.def.charge.dmgMul; u.charged = false; u.chargeT = 0; emit(sim, 'charge', { x: u.x, y: u.y }); }
+  let splash = u.splash;
+  if (u.def?.ability === 'starStrike') {
+    // Каждый N-й удар — «удар звезды»: сильнее и задевает всех вокруг цели.
+    u.strikes = (u.strikes || 0) + 1;
+    if (u.strikes % u.def.star.every === 0) {
+      amount *= u.def.star.dmgMul;
+      splash = u.def.star.splash;
+      const a = aimPoint(u, target);
+      emit(sim, 'star', { x: a.x, y: a.y, radius: splash });
+    }
+  }
   const aim = aimPoint(u, target);
   if (u.projectile) {
     sim.projectiles.push({ kind: u.projectile, x1: u.x, y1: u.y, x2: aim.x, y2: aim.y, t: 0, dur: 0.25 });
@@ -239,12 +250,12 @@ function strike(sim, u, target) {
     emit(sim, 'hit', { x: aim.x, y: aim.y, team: u.team, temple: target.kind === 'temple' });
   }
   u.lastStrike = sim.t; // для анимации удара
-  if (u.splash) {
+  if (splash) {
     const cx = aim.x;
     const cy = aim.y;
     for (const e of sim.entities) {
       if (!isFoe(u, e)) continue;
-      if (e === target || (e.kind !== 'temple' && dist(cx, cy, e.x, e.y) - e.r <= u.splash)) damage(sim, u, e, amount);
+      if (e === target || (e.kind !== 'temple' && dist(cx, cy, e.x, e.y) - e.r <= splash)) damage(sim, u, e, amount);
     }
   } else {
     damage(sim, u, target, amount);

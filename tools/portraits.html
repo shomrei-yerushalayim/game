@@ -1,0 +1,140 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>portraits</title>
+<style>body{margin:0;background:#6aa8ff}canvas{display:block}</style></head>
+<body>
+<canvas id="bar-kokhba" width="720" height="720"></canvas>
+<script type="module">
+// Портрет Бар-Кохбы для карточки (рисуется кодом). Сохранить: node tools/make-portraits.cjs
+const c = document.getElementById('bar-kokhba');
+const g = c.getContext('2d');
+g.scale(2, 2);
+g.lineJoin = 'round'; g.lineCap = 'round';
+const OUT = '#2a170c';
+
+function grad(x1, y1, x2, y2, stops) {
+  const gr = g.createLinearGradient(x1, y1, x2, y2);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col));
+  return gr;
+}
+function rad(x, y, r, stops) {
+  const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col));
+  return gr;
+}
+function paint(fill, line = 3) { g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = OUT; g.stroke(); } }
+
+// ---- плащ за спиной ----
+g.beginPath();
+g.moveTo(40, 360); g.bezierCurveTo(30, 300, 60, 230, 120, 215); g.lineTo(250, 215); g.bezierCurveTo(310, 230, 345, 300, 335, 360); g.closePath();
+paint(grad(0, 210, 0, 360, [[0, '#c48a4a'], [1, '#6e4520']]));
+
+// ---- туловище: туника и кожаный доспех ----
+g.beginPath();
+g.moveTo(70, 360); g.bezierCurveTo(70, 290, 95, 240, 140, 228); g.lineTo(225, 228); g.bezierCurveTo(275, 240, 300, 290, 300, 360); g.closePath();
+paint(grad(0, 228, 0, 360, [[0, '#8fa553'], [1, '#4f6127']]));
+// кожаный нагрудник
+g.beginPath();
+g.moveTo(108, 360); g.bezierCurveTo(108, 300, 120, 262, 150, 250); g.lineTo(220, 250); g.bezierCurveTo(250, 262, 262, 300, 262, 360); g.closePath();
+paint(grad(110, 250, 260, 360, [[0, '#c08a52'], [0.5, '#9a6a3a'], [1, '#6b4422']]));
+g.strokeStyle = 'rgba(60,35,15,0.55)'; g.lineWidth = 2;
+for (const y of [290, 318, 346]) { g.beginPath(); g.moveTo(112, y); g.quadraticCurveTo(185, y + 8, 258, y); g.stroke(); }
+// заклёпки
+g.fillStyle = '#e9c46a';
+for (const x of [130, 160, 210, 240]) for (const y of [282, 310, 338]) { g.beginPath(); g.arc(x, y + (x === 130 || x === 240 ? -2 : 3), 2.6, 0, Math.PI * 2); g.fill(); }
+// ремень через плечо
+g.beginPath(); g.moveTo(232, 232); g.lineTo(250, 236); g.lineTo(150, 360); g.lineTo(128, 360); g.closePath();
+paint(grad(0, 230, 0, 360, [[0, '#7a4a22'], [1, '#4a2c12']]), 2.5);
+// звезда-медальон на груди («сын звезды»)
+function star(x, y, r) {
+  g.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5; const q = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  g.closePath();
+}
+g.beginPath(); g.arc(186, 300, 19, 0, Math.PI * 2); paint(rad(186, 300, 19, [[0, '#fff1b0'], [0.6, '#e0a93a'], [1, '#9a6a14']]), 2.5);
+star(186, 301, 12); paint(rad(186, 301, 12, [[0, '#ffffff'], [1, '#ffd95a']]), 1.8);
+
+// ---- шея ----
+g.beginPath(); g.moveTo(160, 205); g.lineTo(160, 240); g.quadraticCurveTo(185, 252, 210, 240); g.lineTo(210, 205); g.closePath();
+paint(grad(0, 205, 0, 245, [[0, '#c98a5a'], [1, '#a86c40']]), 2.5);
+
+// ---- голова ----
+const hx = 186; const hy = 140;
+// волосы сзади
+g.beginPath(); g.ellipse(hx, hy - 6, 70, 74, 0, 0, Math.PI * 2);
+paint(rad(hx, hy - 10, 74, [[0, '#4a3020'], [1, '#1b100a']]), 3);
+for (let k = 0; k < 9; k++) {
+  const a = Math.PI * (0.95 + k * 0.14);
+  g.beginPath(); g.arc(hx + Math.cos(a) * 66, hy - 4 + Math.sin(a) * 70, 16, 0, Math.PI * 2);
+  paint(rad(hx + Math.cos(a) * 66, hy - 4 + Math.sin(a) * 70, 16, [[0, '#4a3020'], [1, '#1b100a']]), 2.5);
+}
+// уши
+for (const s of [-1, 1]) { g.beginPath(); g.ellipse(hx + s * 56, hy + 8, 11, 16, 0, 0, Math.PI * 2); paint('#d9965f', 2.5); }
+// лицо
+g.beginPath(); g.ellipse(hx, hy + 6, 54, 62, 0, 0, Math.PI * 2);
+paint(rad(hx, hy + 6, 62, [[0, '#f4c08e'], [0.7, '#d9965f'], [1, '#b8743f']]), 3);
+// борода
+g.beginPath();
+g.moveTo(hx - 54, hy + 4);
+g.bezierCurveTo(hx - 60, hy + 70, hx - 30, hy + 104, hx, hy + 106);
+g.bezierCurveTo(hx + 30, hy + 104, hx + 60, hy + 70, hx + 54, hy + 4);
+g.bezierCurveTo(hx + 40, hy + 30, hx + 22, hy + 30, hx, hy + 36);
+g.bezierCurveTo(hx - 22, hy + 30, hx - 40, hy + 30, hx - 54, hy + 4);
+paint(rad(hx, hy + 60, 70, [[0, '#4a3020'], [1, '#1b100a']]), 3);
+g.strokeStyle = 'rgba(120,80,50,0.5)'; g.lineWidth = 2;
+for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(hx + k * 12, hy + 46); g.quadraticCurveTo(hx + k * 14, hy + 70, hx + k * 9, hy + 92); g.stroke(); }
+// усы
+g.beginPath(); g.moveTo(hx - 30, hy + 36); g.quadraticCurveTo(hx, hy + 22, hx + 30, hy + 36); g.quadraticCurveTo(hx, hy + 32, hx - 30, hy + 36);
+paint('#24160d', 2);
+// рот — решительный
+g.beginPath(); g.moveTo(hx - 12, hy + 44); g.quadraticCurveTo(hx, hy + 40, hx + 12, hy + 44); g.lineWidth = 3; g.strokeStyle = '#6b2a1a'; g.stroke();
+// нос
+g.beginPath(); g.moveTo(hx + 2, hy - 4); g.quadraticCurveTo(hx + 12, hy + 18, hx + 2, hy + 24); g.quadraticCurveTo(hx - 8, hy + 24, hx - 10, hy + 18);
+g.lineWidth = 2.5; g.strokeStyle = '#8a4a28'; g.stroke();
+// глаза
+for (const s of [-1, 1]) {
+  const ex = hx + s * 22; const ey = hy - 2;
+  g.beginPath(); g.ellipse(ex, ey, 11, 8, 0, 0, Math.PI * 2); paint('#ffffff', 2.2);
+  g.beginPath(); g.arc(ex + 2, ey + 1, 5.5, 0, Math.PI * 2); paint('#4a2c14', 0);
+  g.beginPath(); g.arc(ex + 2, ey + 1, 2.6, 0, Math.PI * 2); g.fillStyle = '#0d0805'; g.fill();
+  g.beginPath(); g.arc(ex + 4, ey - 1.5, 1.6, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  // густые брови, сведённые к переносице
+  g.beginPath(); g.moveTo(ex - s * 14, ey - 13); g.quadraticCurveTo(ex, ey - 19, ex + s * 12, ey - 10);
+  g.lineWidth = 7; g.strokeStyle = '#1b100a'; g.stroke();
+}
+// чёлка
+g.beginPath(); g.moveTo(hx - 56, hy - 18); g.bezierCurveTo(hx - 50, hy - 70, hx + 50, hy - 76, hx + 58, hy - 18);
+g.bezierCurveTo(hx + 30, hy - 40, hx - 30, hy - 42, hx - 56, hy - 18);
+paint(rad(hx, hy - 50, 60, [[0, '#5a3a24'], [1, '#1b100a']]), 3);
+for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(hx - 44 + k * 18, hy - 52 + (k % 2) * 6, 11, 0, Math.PI * 2); paint(rad(hx - 44 + k * 18, hy - 52, 11, [[0, '#5a3a24'], [1, '#1b100a']]), 2); }
+// кожаная повязка со звездой
+g.beginPath(); g.moveTo(hx - 58, hy - 24); g.quadraticCurveTo(hx, hy - 42, hx + 58, hy - 24); g.lineTo(hx + 57, hy - 12); g.quadraticCurveTo(hx, hy - 30, hx - 57, hy - 12); g.closePath();
+paint(grad(0, hy - 40, 0, hy - 12, [[0, '#a8763e'], [1, '#6b4422']]), 2.5);
+star(hx + 6, hy - 27, 13); paint(rad(hx + 6, hy - 27, 13, [[0, '#fff6c8'], [0.6, '#ffd95a'], [1, '#d9a520']]), 2.2);
+// концы повязки
+g.beginPath(); g.moveTo(hx - 58, hy - 20); g.quadraticCurveTo(hx - 84, hy - 6, hx - 80, hy + 22); g.lineTo(hx - 70, hy + 18); g.quadraticCurveTo(hx - 72, hy - 2, hx - 56, hy - 12); g.closePath();
+paint('#8a5a2e', 2.2);
+
+// ---- рука с поднятым мечом ----
+// плечо и рукав
+g.beginPath(); g.ellipse(84, 262, 30, 26, -0.6, 0, Math.PI * 2); paint(grad(0, 236, 0, 290, [[0, '#8fa553'], [1, '#4f6127']]), 3);
+// предплечье
+g.beginPath(); g.moveTo(60, 250); g.quadraticCurveTo(40, 200, 54, 150); g.lineTo(82, 152); g.quadraticCurveTo(76, 200, 96, 246); g.closePath();
+paint(grad(40, 0, 96, 0, [[0, '#f0b884'], [1, '#b8743f']]), 3);
+// наруч
+g.beginPath(); g.moveTo(50, 178); g.lineTo(86, 176); g.lineTo(84, 200); g.lineTo(52, 204); g.closePath(); paint('#7a4a22', 2.5);
+// меч (клинок вверх-вправо)
+g.save(); g.translate(68, 140); g.rotate(0.38);
+g.beginPath(); g.moveTo(-7, 0); g.lineTo(-7, -128); g.lineTo(0, -146); g.lineTo(7, -128); g.lineTo(7, 0); g.closePath();
+paint(grad(-7, 0, 7, 0, [[0, '#ffffff'], [0.45, '#dfe5ee'], [1, '#8a94a3']]), 2.8);
+g.beginPath(); g.moveTo(0, -6); g.lineTo(0, -124); g.lineWidth = 1.5; g.strokeStyle = 'rgba(120,130,145,0.8)'; g.stroke();
+g.beginPath(); g.rect(-20, -2, 40, 9); paint(grad(0, -2, 0, 7, [[0, '#ffe58a'], [1, '#b8860b']]), 2.5);
+g.beginPath(); g.rect(-5, 7, 10, 22); paint('#5a3418', 2.2);
+g.beginPath(); g.arc(0, 32, 6, 0, Math.PI * 2); paint('#e0a93a', 2);
+g.restore();
+// кулак
+g.beginPath(); g.ellipse(68, 148, 17, 15, 0.3, 0, Math.PI * 2); paint(rad(68, 148, 17, [[0, '#f4c08e'], [1, '#b8743f']]), 3);
+g.lineWidth = 2; g.strokeStyle = 'rgba(90,40,20,0.6)';
+for (const k of [-6, 0, 6]) { g.beginPath(); g.moveTo(56, 146 + k); g.lineTo(64, 148 + k); g.stroke(); }
+
+window.done = true;
+</script></body></html>

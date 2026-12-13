@@ -15,13 +15,13 @@ const run = (sim, seconds) => { for (let i = 0; i < seconds * 30; i++) step(sim)
 test('колода: 4 в руке, сыгранная уходит в конец очереди', () => {
   const d = makeDeck(CARD_ORDER, makeRng(3));
   assert.equal(d.hand.length, 4);
-  assert.equal(d.queue.length, 4);
+  assert.equal(d.queue.length, CARD_ORDER.length - 4);
   const played = d.hand[1];
   const next = d.queue[0];
   const d2 = playFromHand(d, 1);
   assert.equal(d2.hand[1], next);
   assert.equal(d2.queue[d2.queue.length - 1], played);
-  assert.equal(new Set([...d2.hand, ...d2.queue]).size, 8);
+  assert.equal(new Set([...d2.hand, ...d2.queue]).size, CARD_ORDER.length);
 });
 
 test('эликсир копится и не превышает максимум', () => {

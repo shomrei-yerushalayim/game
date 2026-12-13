@@ -12,14 +12,14 @@ sim.wave.timer = 0.1;
 const r = makeRenderer(document.getElementById('c'));
 const put = (id, x, y) => { sim.deck.hand[0] = id; sim.elixir = 10; deploy(sim, 0, x, y); };
 let t0 = performance.now();
-const plan = [[0.5, 'king-david', 200, 600], [0.5, 'yehuda-maccabi', 520, 600], [0.5, 'jerusalem-guardian', 360, 650], [0.6, 'shofar-blower', 300, 720], [0.6, 'mayor', 430, 720], [0.6, 'suleiman', 140, 740], [0.6, 'herod', 580, 740]];
+const plan = [[0.5, 'king-david', 200, 600], [0.5, 'bar-kokhba', 520, 600], [0.5, 'jerusalem-guardian', 360, 650], [0.6, 'shofar-blower', 300, 720], [0.6, 'mayor', 430, 720], [0.6, 'suleiman', 140, 740], [0.6, 'herod', 580, 740]];
 const speed = Number(new URLSearchParams(location.search).get('speed') || 1);
 function frame(now) {
   const dt = Math.min(0.05, (now - t0) / 1000) * speed; t0 = now;
   for (let i = 0; i < Math.round(dt * 30); i++) {
     step(sim);
     while (plan.length && sim.t >= plan[0][0]) { const p = plan.shift(); put(p[1], p[2], p[3]); }
-    for (const e of drainEvents(sim)) if (e.type === 'hit' || e.type === 'death') r.addFx({ type: e.type, x: e.x, y: e.y, team: e.team, life: e.type === 'hit' ? 0.25 : 0.5 });
+    for (const e of drainEvents(sim)) if (e.type === 'hit' || e.type === 'death' || e.type === 'star') r.addFx({ type: e.type, x: e.x, y: e.y, team: e.team, radius: e.radius, life: e.type === 'hit' ? 0.25 : 0.5 });
   }
   r.draw(sim, { dt });
   window.simT = sim.t;

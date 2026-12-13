@@ -79,7 +79,10 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; }
 .menu-logo { display: block; width: 460px; margin: 6px auto 0; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5)); }
 .best-wave { text-align: center; font-size: 26px; font-weight: 700; opacity: 0.9; margin-top: 4px; }
 .section-title { text-align: center; font-size: 32px; margin: 14px 0 10px; color: var(--gold); text-shadow: 0 3px 0 rgba(0,0,0,0.4); }
-.hero-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0 24px; }
+.hero-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 0 18px; }
+.hero-grid .card .name { font-size: 15px; }
+.hero-grid .card .cost { width: 34px; height: 40px; font-size: 22px; line-height: 38px; }
+.hero-grid .card .lvl { font-size: 13px; padding: 1px 6px; }
 .menu-actions { position: absolute; left: 60px; right: 60px; bottom: 40px; display: grid; gap: 18px; }
 
 /* ---- Карта героя (единый стиль) ---- */
@@ -99,6 +102,7 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; }
 .card[data-card="suleiman"] img { width: 110%; }
 .card[data-card="yehuda-maccabi"] img { width: 122%; bottom: -21%; left: 52%; }
 .card[data-card="herod"] img { width: 112%; }
+.card[data-card="bar-kokhba"] img { width: 130%; bottom: -14%; left: 44%; }
 .card[data-card="menorah-light"] img { width: 92%; bottom: 16%; }
 .card .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(rgba(10,25,60,0), rgba(10,25,60,0.92) 55%); pointer-events: none; }
 .card .cost {

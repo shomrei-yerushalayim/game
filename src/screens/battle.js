@@ -156,6 +156,7 @@ class Battle {
         case 'shofar': sfx.shofar(); fx({ type: 'ring', x: e.x, y: e.y, radius: e.radius, color: '#ffd700', life: 0.8 }); break;
         case 'menorah': sfx.heal(); break;
         case 'heal': fx({ type: 'text', x: e.x, y: e.y - 30, text: '+', color: '#7dffa0', size: 34, life: 0.6 }); break;
+        case 'star': sfx.hit(); fx({ type: 'star', x: e.x, y: e.y, radius: e.radius, life: 0.5 }); break;
         case 'charge': fx({ type: 'ring', x: e.x, y: e.y, radius: 50, color: '#ff6a3a', life: 0.35 }); break;
         case 'build': sfx.build(); fx({ type: 'death', x: e.x, y: e.y, team: 'player', life: 0.5 }); break;
         case 'waveStart':

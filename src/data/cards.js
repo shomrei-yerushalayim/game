@@ -19,6 +19,10 @@ export const CARDS = {
     kind: 'unit', cost: 5, hp: 1900, dmg: 300, range: 30, rate: 1.3, speed: 55, r: 28, sight: 220,
     ability: 'charge', charge: { after: 1.4, speedMul: 1.7, dmgMul: 2 },
   },
+  'bar-kokhba': {
+    kind: 'unit', cost: 4, hp: 1500, dmg: 250, range: 28, rate: 1.0, speed: 65, r: 27, sight: 230,
+    ability: 'starStrike', star: { every: 3, dmgMul: 1.5, splash: 85 },
+  },
   'menorah-light': {
     kind: 'spell', cost: 4, radius: 140, ability: 'healSpell', heal: { pulses: 3, amount: 150, interval: 0.8 },
   },
@@ -38,9 +42,9 @@ export const CARDS = {
   },
 };
 
-// Порядок героев в меню и стартовая колода (8 карт).
+// Порядок героев в меню и колода (9 карт: 4 в руке, остальные в очереди).
 export const CARD_ORDER = [
-  'yehuda-maccabi', 'king-david', 'jerusalem-guardian', 'shofar-blower',
+  'yehuda-maccabi', 'bar-kokhba', 'king-david', 'jerusalem-guardian', 'shofar-blower',
   'mayor', 'menorah-light', 'suleiman', 'herod',
 ];
 
