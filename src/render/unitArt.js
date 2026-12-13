@@ -8,7 +8,7 @@ import { ARENA } from '../data/arena.js';
 // off — что в другой руке, head — убор, beard — борода, brows — «злые» брови.
 const LOOKS = {
   'yehuda-maccabi': { skin: '#e2a878', body: '#c62828', trim: '#f2c14e', legs: '#6b4a2e', cape: '#8e1b1b', weapon: 'sword', off: 'round', head: 'band', hair: '#3b2416', beard: '#3b2416' },
-  'bar-kokhba': { skin: '#d9a070', body: '#6b7f3a', trim: '#c9a227', armor: '#9a6a3a', legs: '#4e3a22', cape: '#a8763e', weapon: 'bigsword', head: 'starband', hair: '#24160d', beard: '#24160d' },
+  'bar-kokhba': { skin: '#d9a070', body: '#cdb58a', trim: '#8a5a2b', armor: '#b9874f', scales: true, legs: '#4e3a22', cape: '#2c3f7a', weapon: 'pike', off: 'starShield', head: 'scarf', hair: '#24160d', beard: '#3a2a20' },
   'king-david': { skin: '#efc29a', body: '#2456b8', trim: '#f2c14e', armor: '#e3b23c', legs: '#5a3d22', cape: '#1d3f8f', weapon: 'bigsword', head: 'crown', hair: '#7a4a24', beard: '#7a4a24' },
   'jerusalem-guardian': { skin: '#cbb994', body: '#bfae8e', trim: '#f2c14e', legs: '#9e8d6c', cape: '#2a55b5', weapon: 'hammer', off: 'tower', head: 'stone', stone: true },
   'shofar-blower': { skin: '#e2a878', body: '#f4f1e8', stripes: '#2f5fb8', legs: '#6b4a2e', weapon: 'shofar', head: 'tallit', hair: '#2b1d12', beard: '#2b1d12' },
@@ -143,6 +143,7 @@ function drawPerson(g, L, p, walk, e, t) {
   if (L.armor) {
     g.beginPath(); rr(g, -10, -31, 20, L.bands ? 15 : 12, 4);
     fillShaded(g, L.armor, -31, -16, { line: 2, light: 0.45, dark: -0.1 });
+    if (L.scales) { g.strokeStyle = 'rgba(80,50,20,0.7)'; g.lineWidth = 1.2; for (const y of [-27, -22]) for (let x = -8; x <= 8; x += 4) { g.beginPath(); g.arc(x, y, 2.2, 0, Math.PI); g.stroke(); } }
     if (L.bands) { g.strokeStyle = 'rgba(60,60,70,0.7)'; g.lineWidth = 1.3; for (const y of [-27, -23, -19]) { g.beginPath(); g.moveTo(-10, y); g.lineTo(10, y); g.stroke(); } }
   }
   if (L.stripes) { g.fillStyle = L.stripes; g.fillRect(-12, -22, 24, 3); g.fillRect(-12, -17, 24, 2); }
@@ -203,6 +204,13 @@ function head(g, L, e, t) {
       g.fillStyle = '#f2c14e'; g.fillRect(-R, hy - 9, 2 * R, 3.5);
       break;
     case 'crown': hair(g, L.hair, R, hy); crown(g, hy - R + 1, 1); break;
+    case 'scarf': {
+      g.beginPath(); g.arc(0, hy - 1, R + 2, Math.PI * 0.95, Math.PI * 2.05); g.quadraticCurveTo(0, hy - R + 7, -R - 2, hy - 1); g.closePath();
+      fillShaded(g, '#2c3f7a', hy - R - 2, hy, { line: 2.4, light: 0.3, dark: -0.2 });
+      g.beginPath(); g.moveTo(-R - 1, hy - 3); g.quadraticCurveTo(-R - 9, hy + 6, -R - 6, hy + 16); g.lineTo(-R + 1, hy + 8); g.closePath();
+      fillShaded(g, '#2c3f7a', hy - 3, hy + 16, { line: 2.2 });
+      break;
+    }
     case 'starband':
       hair(g, L.hair, R, hy);
       g.fillStyle = '#7a4a20'; g.fillRect(-R, hy - 9, 2 * R, 3.5);
@@ -287,6 +295,12 @@ function offhand(g, kind, L) {
     g.strokeStyle = '#f2c14e'; g.lineWidth = 1.6;
     g.beginPath(); rr(g, -17.5, -32.5, 9, 23, 2); g.stroke();
     g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(-13, -21, 2.4, 0, Math.PI * 2); g.fill();
+  } else if (kind === 'starShield') {
+    g.beginPath(); g.arc(-12, -20, 11, 0, Math.PI * 2);
+    fillShaded(g, '#2f4f8f', -31, -9, { line: 2.5, light: 0.3, dark: -0.2 });
+    g.strokeStyle = '#d9a520'; g.lineWidth = 2; g.beginPath(); g.arc(-12, -20, 9.5, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 1.6;
+    for (const sgn of [1, -1]) { g.beginPath(); g.moveTo(-12, -20 - sgn * 6); g.lineTo(-12 + 5.2, -20 + sgn * 3); g.lineTo(-12 - 5.2, -20 + sgn * 3); g.closePath(); g.stroke(); }
   } else if (kind === 'tower') {
     g.beginPath(); g.moveTo(-22, -10); g.lineTo(-22, -34); g.lineTo(-19, -34); g.lineTo(-19, -38); g.lineTo(-15, -38); g.lineTo(-15, -34); g.lineTo(-11, -34); g.lineTo(-11, -38); g.lineTo(-7, -38); g.lineTo(-7, -10); g.closePath();
     fillShaded(g, '#d8c79f', -38, -10, { line: 2.5 });
@@ -329,6 +343,13 @@ function weaponArm(g, L, p) {
     case 'hammer':
       g.beginPath(); rr(g, -1.8, -2, 3.6, 22, 1.5); fillShaded(g, '#8b5a2b', 0, 22, { line: 1.8 });
       g.beginPath(); rr(g, -8, 17, 16, 10, 2.5); fillShaded(g, L.stone ? '#a89a80' : '#9aa3b0', 17, 27, { line: 2.2, light: 0.4 });
+      break;
+    case 'pike':
+      // копьё остриём вверх; при ударе рука выбрасывает его вперёд
+      g.strokeStyle = '#8b5a2b'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(0, 14); g.lineTo(0, -38); g.stroke();
+      g.beginPath(); g.moveTo(-3.5, -38); g.lineTo(0, -50); g.lineTo(3.5, -38); g.closePath(); g.fillStyle = '#c9ccd2'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke();
+      g.fillStyle = '#d9a520'; g.fillRect(-2.5, -38, 5, 3);
       break;
     case 'spear':
       g.strokeStyle = '#8b5a2b'; g.lineWidth = 3;
