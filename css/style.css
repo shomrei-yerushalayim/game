@@ -94,11 +94,12 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; }
 .card[data-card="jerusalem-guardian"] img { width: 128%; }
 .card[data-card="king-david"] img { width: 132%; left: 46%; }
 .card[data-card="mayor"] img { width: 104%; }
-.card[data-card="shofar-blower"] img { width: 114%; }
+.card[data-card="shofar-blower"] img { width: 126%; bottom: -22%; left: 47%; }
 .card[data-card="suleiman"] img { width: 110%; }
-.card[data-card="yehuda-maccabi"] img { width: 106%; }
+.card[data-card="yehuda-maccabi"] img { width: 122%; bottom: -21%; left: 52%; }
 .card[data-card="herod"] img { width: 112%; }
 .card[data-card="menorah-light"] img { width: 92%; bottom: 16%; }
+.card .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(rgba(10,25,60,0), rgba(10,25,60,0.92) 55%); pointer-events: none; }
 .card .cost {
   position: absolute; top: 4px; right: 4px; width: 40px; height: 46px;
   background: radial-gradient(circle at 40% 35%, #f3a6ff, var(--purple) 55%, #5a0a80);

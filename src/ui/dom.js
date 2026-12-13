@@ -28,6 +28,7 @@ export function cardEl(id, { level, showName = true } = {}) {
   im.alt = '';
   im.draggable = false;
   c.append(im);
+  c.append(el('div', 'floor')); // тёмная полоса снизу прячет ровный срез картинки
   c.append(el('div', 'cost', String(def.cost)));
   if (showName) c.append(el('div', 'name', HEROES[id].name));
   if (level) c.append(el('div', 'lvl', `${T.level} ${level}`));
