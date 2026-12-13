@@ -61,7 +61,8 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; }
 }
 
 /* ---- Загрузка ---- */
-.loading-art { position: absolute; inset: 0; background: #13306e center top / cover no-repeat; }
+.loading-art { position: absolute; inset: 0; background: #13306e center top / cover no-repeat; opacity: 0; transition: opacity 0.35s; }
+.loading-art.ready { opacity: 1; }
 .loading-panel {
   position: absolute; left: 40px; right: 40px; bottom: 60px; padding: 22px 26px 18px;
   background: linear-gradient(#1d3f8f, #0f2350); border: 4px solid var(--gold); border-radius: 26px;

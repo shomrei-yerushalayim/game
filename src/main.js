@@ -37,8 +37,21 @@ function applyAudioPrefs() {
 
 async function boot() {
   document.title = T.gameTitle;
-  $('.loading-art').style.backgroundImage = `url("${IMAGES.loading}")`;
   $('#load-text').textContent = T.loading;
+  // Заставку показываем только целиком: ждём, пока картинка скачается и раскодируется,
+  // иначе на медленном интернете она проявляется полосами сверху вниз. Остальное грузим потом.
+  await new Promise((resolve) => {
+    const art = new Image();
+    const done = () => {
+      if (art.naturalWidth) $('.loading-art').style.backgroundImage = `url("${IMAGES.loading}")`;
+      $('.loading-art').classList.add('ready');
+      resolve();
+    };
+    art.onload = () => (art.decode ? art.decode().catch(() => {}) : Promise.resolve()).then(done);
+    art.onerror = done;
+    setTimeout(done, 4000); // интернет совсем медленный — не держим игрока
+    art.src = IMAGES.loading;
+  });
   await loadAll((k) => { $('#load-fill').style.width = `${Math.round(k * 100)}%`; });
   $('#load-text').textContent = T.tapToStart;
   await new Promise((resolve) => {
