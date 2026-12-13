@@ -5,7 +5,7 @@ import { WAVES, WAVE_RULES, ELIXIR } from '../data/waves.js';
 import { ARENA } from '../data/arena.js';
 import { makeRng } from './rng.js';
 import { makeDeck, playFromHand } from './deck.js';
-import { dist, gap, aimPoint, nextWaypoint, inDeployZone, clampPosition } from './geometry.js';
+import { dist, gap, aimPoint, nextWaypoint, inDeployZone, clampPosition, distToRect, pushOutOfTemple } from './geometry.js';
 
 export const STEP = 1 / 30;
 const MAX_ENTITIES = 90;
@@ -108,12 +108,14 @@ function buildTower(sim, u) {
   const t = u.def.tower;
   const mul = levelMul(sim.levels[u.card] || 1);
   const side = u.x < ARENA.w / 2 ? 50 : -50;
+  const spot = { x: u.x + side, y: Math.min(u.y + 30, ARENA.deploy.y2), r: t.r };
+  pushOutOfTemple(spot, 8);
   addEntity(sim, {
-    team: 'player', kind: 'building', sub: 'tower', x: u.x + side, y: Math.min(u.y + 30, ARENA.deploy.y2),
+    team: 'player', kind: 'building', sub: 'tower', x: spot.x, y: spot.y,
     r: t.r, hp: t.hp * mul, maxHp: t.hp * mul, dmg: t.dmg * mul, range: t.range, rate: t.rate,
     speed: 0, life: t.duration, sight: t.range + 30, projectile: 'stone',
   });
-  emit(sim, 'build', { sub: 'tower', x: u.x + side, y: u.y + 30 });
+  emit(sim, 'build', { sub: 'tower', x: spot.x, y: spot.y });
 }
 
 // ---------- Волны ----------
@@ -189,6 +191,14 @@ function pickTarget(sim, u) {
     if (d <= u.sight && d < bestD) { bestD = d; best = e; }
   }
   if (!best && u.team === 'enemy') best = sim.temple;
+  if (!best && u.team === 'player' && u.kind === 'unit' && u.speed > 0) {
+    // Враг уже на нашем берегу — герои идут защищать Храм, даже если он далеко.
+    for (const e of sim.entities) {
+      if (!isFoe(u, e) || e.kind !== 'unit' || e.y < ARENA.river.top) continue;
+      const d = gap(u, e);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+  }
   return best;
 }
 
@@ -221,15 +231,17 @@ function kill(sim, e) {
 function strike(sim, u, target) {
   let amount = u.dmg * u.buffs.dmg;
   if (u.charged) { amount *= u.def.charge.dmgMul; u.charged = false; u.chargeT = 0; emit(sim, 'charge', { x: u.x, y: u.y }); }
+  const aim = aimPoint(u, target);
   if (u.projectile) {
-    sim.projectiles.push({ kind: u.projectile, x1: u.x, y1: u.y, x2: target.kind === 'temple' ? aimPoint(u, target).x : target.x, y2: target.kind === 'temple' ? ARENA.temple.y1 + 10 : target.y, t: 0, dur: 0.25 });
-    emit(sim, 'shoot', { kind: u.projectile });
+    sim.projectiles.push({ kind: u.projectile, x1: u.x, y1: u.y, x2: aim.x, y2: aim.y, t: 0, dur: 0.25 });
+    emit(sim, 'shoot', { kind: u.projectile, team: u.team });
   } else {
-    emit(sim, 'hit', { x: target.kind === 'temple' ? u.x : target.x, y: target.kind === 'temple' ? ARENA.temple.y1 : target.y, team: u.team });
+    emit(sim, 'hit', { x: aim.x, y: aim.y, team: u.team, temple: target.kind === 'temple' });
   }
+  u.lastStrike = sim.t; // для анимации удара
   if (u.splash) {
-    const cx = target.kind === 'temple' ? u.x : target.x;
-    const cy = target.kind === 'temple' ? ARENA.temple.y1 : target.y;
+    const cx = aim.x;
+    const cy = aim.y;
     for (const e of sim.entities) {
       if (!isFoe(u, e)) continue;
       if (e === target || (e.kind !== 'temple' && dist(cx, cy, e.x, e.y) - e.r <= u.splash)) damage(sim, u, e, amount);
@@ -248,6 +260,7 @@ function supportAct(sim, u) {
         e.shofarBoost = d.pulse.duration;
       }
     }
+    u.lastStrike = sim.t;
     emit(sim, 'shofar', { x: u.x, y: u.y, radius: d.pulse.radius });
   }
 }
@@ -367,7 +380,7 @@ function updateZones(sim, dt) {
       for (const e of sim.entities) {
         if (!e.alive || e.team !== z.team) continue;
         const inside = e.kind === 'temple'
-          ? dist(z.x, z.y, z.x, Math.max(z.y, ARENA.temple.y1)) <= z.radius
+          ? distToRect(z.x, z.y, ARENA.temple) <= z.radius
           : dist(z.x, z.y, e.x, e.y) <= z.radius + e.r;
         if (inside) e.hp = Math.min(e.maxHp, e.hp + amount);
       }

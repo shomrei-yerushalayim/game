@@ -10,4 +10,4 @@ export const ENEMIES = {
   titus:     { hp: 6000, dmg: 240, range: 36, rate: 1.4, speed: 38, r: 40, sight: 190, targets: 'any', splash: 70, boss: true },
 };
 
-export const TEMPLE_HP = 4000;
+export const TEMPLE_HP = 5000; // единственное здание игрока, поэтому прочнее обычной башни

@@ -5,8 +5,6 @@ export const IMAGES = {
   logo: 'assets/logo/logo.png',
   loading: 'assets/screens/loading.jpg',
   versus: 'assets/screens/versus.jpg',
-  camp: 'assets/arena/camp.jpg',
-  temple: 'assets/arena/temple.jpg',
 };
 for (const id of CARD_ORDER) IMAGES[id] = `assets/characters/${id}.png`;
 // Необязательные картинки врагов: если файла нет, враг рисуется кодом.

@@ -20,9 +20,23 @@ export function gap(a, b) {
 export function aimPoint(from, target) {
   if (target.kind === 'temple') {
     const t = ARENA.temple;
-    return { x: Math.min(Math.max(from.x, t.x1 + 40), t.x2 - 40), y: t.y1 };
+    return { x: Math.min(Math.max(from.x, t.x1), t.x2), y: Math.min(Math.max(from.y, t.y1), t.y2) };
   }
   return { x: target.x, y: target.y };
+}
+
+// Выталкивает точку радиуса r из прямоугольника Храма (с запасом pad).
+export function pushOutOfTemple(e, pad = 0) {
+  const t = ARENA.temple;
+  const m = e.r + pad;
+  if (e.x <= t.x1 - m || e.x >= t.x2 + m || e.y <= t.y1 - m || e.y >= t.y2 + m) return;
+  const exits = [
+    { d: e.x - (t.x1 - m), x: t.x1 - m, y: e.y },
+    { d: (t.x2 + m) - e.x, x: t.x2 + m, y: e.y },
+    { d: e.y - (t.y1 - m), x: e.x, y: t.y1 - m },
+  ];
+  const best = exits.reduce((a, b) => (a.d <= b.d ? a : b));
+  e.x = best.x; e.y = best.y;
 }
 
 const R = ARENA.river;
@@ -60,13 +74,15 @@ export function nearestBridge(fx, tx) {
 
 export function inDeployZone(x, y) {
   const d = ARENA.deploy;
-  return x >= d.x1 && x <= d.x2 && y >= d.y1 && y <= d.y2;
+  if (!(x >= d.x1 && x <= d.x2 && y >= d.y1 && y <= d.y2)) return false;
+  return distToRect(x, y, ARENA.temple) > 12; // на сам Храм ставить нельзя
 }
 
 // Не даём сущностям заходить в реку вне мостов и выходить за поле.
 export function clampPosition(e) {
   e.x = Math.min(Math.max(e.x, e.r), ARENA.w - e.r);
-  e.y = Math.min(Math.max(e.y, 40), ARENA.temple.y1 + 30);
+  e.y = Math.min(Math.max(e.y, ARENA.camp.y2 - 10), ARENA.h - e.r * 0.5);
+  pushOutOfTemple(e);
   if (e.y > R.top - 2 && e.y < R.bottom + 2) {
     const b = onBridge(e.x) || nearestBridge(e.x, e.x);
     const lim = b.half - 6;

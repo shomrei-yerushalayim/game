@@ -37,9 +37,9 @@ test('нельзя ставить героя на половину врага и
   sim.elixir = 10;
   assert.equal(canDeploy(sim, slot, 360, 200), 'zone');
   sim.elixir = 0;
-  assert.equal(canDeploy(sim, slot, 360, 500), 'elixir');
+  assert.equal(canDeploy(sim, slot, 360, 600), 'elixir');
   sim.elixir = 10;
-  assert.equal(deploy(sim, slot, 360, 500), 'ok');
+  assert.equal(deploy(sim, slot, 360, 600), 'ok');
   assert.ok(sim.elixir < 10);
 });
 
@@ -50,7 +50,8 @@ test('реку переходят только по мосту', () => {
 });
 
 test('зона высадки — своя половина', () => {
-  assert.equal(inDeployZone(360, 500), true);
+  assert.equal(inDeployZone(360, 600), true);
+  assert.equal(inDeployZone(360, 900), false);
   assert.equal(inDeployZone(360, 200), false);
 });
 
@@ -65,7 +66,7 @@ test('легионер получает урон и погибает от Дав
   const sim = createSim({ deckIds: CARD_ORDER, waves: [{ units: [['legionary', 1]] }], seed: 5 });
   sim.deck.hand[0] = 'king-david';
   sim.elixir = 10;
-  deploy(sim, 0, 360, 420);
+  deploy(sim, 0, 360, 600);
   run(sim, 40);
   const ev = drainEvents(sim);
   assert.ok(ev.some((e) => e.type === 'death' && e.team === 'enemy'));
@@ -76,7 +77,7 @@ test('Маккавей после гибели оставляет лечащую
   const sim = createSim({ deckIds: CARD_ORDER, waves: [{ units: [['titus', 1]] }], seed: 1 });
   sim.deck.hand[0] = 'yehuda-maccabi';
   sim.elixir = 10;
-  deploy(sim, 0, 360, 400);
+  deploy(sim, 0, 360, 600);
   let menorah = false;
   for (let i = 0; i < 30 * 60 && !menorah; i++) { step(sim); menorah = drainEvents(sim).some((e) => e.type === 'menorah'); }
   assert.ok(menorah);
