@@ -1,7 +1,7 @@
 // Точка входа: масштаб экрана, загрузка, переключение экранов.
 import { T } from './i18n/he.js';
 import { loadAll, img, IMAGES } from './assets.js';
-import { loadProgress, saveProgress } from './storage.js';
+import { loadProgress, saveProgress, keepProgress } from './storage.js';
 import { unlock, setSound, setMusic, sfx, startMusic, stopMusic } from './audio/sound.js';
 import { buildMenu, refreshMenu } from './screens/menu.js';
 import { showHero } from './screens/hero.js';
@@ -58,6 +58,7 @@ async function boot() {
     $('#screen-loading').addEventListener('click', resolve, { once: true });
   });
   unlock();
+  keepProgress();
   applyAudioPrefs();
   sfx.click();
   buildMenu(game, {
