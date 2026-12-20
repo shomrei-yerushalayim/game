@@ -5,9 +5,9 @@ import { createSim, step, deploy, canDeploy, drainEvents } from '../src/engine/s
 import { makeDeck, playFromHand } from '../src/engine/deck.js';
 import { makeRng } from '../src/engine/rng.js';
 import { nextWaypoint, inDeployZone } from '../src/engine/geometry.js';
-import { CARD_ORDER, CARDS } from '../src/data/cards.js';
+import { CARD_ORDER, CARDS, MAX_LEVEL } from '../src/data/cards.js';
 import { ARENA } from '../src/data/arena.js';
-import { ELIXIR } from '../src/data/waves.js';
+import { ELIXIR, WAVES, WAVE_RULES } from '../src/data/waves.js';
 import { autoPlay } from '../tools/bot.js';
 
 const run = (sim, seconds) => { for (let i = 0; i < seconds * 30; i++) step(sim); };
@@ -83,12 +83,24 @@ test('Маккавей после гибели оставляет лечащую
   assert.ok(menorah);
 });
 
-test('бот с героями 1 уровня проходит игру хотя бы в части боёв, а без игры — проигрыш', () => {
-  let wins = 0;
-  for (let seed = 1; seed <= 8; seed++) {
-    const sim = createSim({ deckIds: CARD_ORDER, seed });
-    autoPlay(sim, 600);
-    if (sim.state === 'won') wins++;
+test('15 волн: Тит на последней, каждая волна сложнее, монет за волну больше', () => {
+  assert.equal(WAVES.length, 15);
+  WAVES.forEach((w, i) => assert.equal(w.units.some(([t]) => t === 'titus'), i === 14, `Тит только в 15-й волне (волна ${i + 1})`));
+  assert.ok(WAVES[14].boss);
+  const size = (w) => w.units.reduce((a, [, n]) => a + n, 0);
+  for (let i = 1; i < 14; i++) {
+    assert.ok(WAVES[i].hpMul > WAVES[i - 1].hpMul, `волна ${i + 1} крепче предыдущей`);
+    assert.ok(size(WAVES[i]) >= size(WAVES[i - 1]) - 1, `в волне ${i + 1} не меньше врагов`);
   }
-  assert.ok(wins >= 2, `бот выиграл ${wins} из 8`);
+  for (let n = 2; n <= 15; n++) assert.ok(WAVE_RULES.coinsPerWave(n) > WAVE_RULES.coinsPerWave(n - 1));
+});
+
+test('бот с героями 1 уровня проходит часть волн, с прокачанными — побеждает Тита', () => {
+  const play = (lvl, seed) => autoPlay(createSim({ deckIds: CARD_ORDER, seed, levels: Object.fromEntries(CARD_ORDER.map((id) => [id, lvl])) }), 1500);
+  let cleared = 0;
+  for (let seed = 1; seed <= 4; seed++) cleared += play(1, seed).wavesCleared;
+  assert.ok(cleared / 4 >= 5, `новичок проходит в среднем ${cleared / 4} волн`);
+  let wins = 0;
+  for (let seed = 1; seed <= 4; seed++) if (play(MAX_LEVEL, seed).state === 'won') wins++;
+  assert.ok(wins >= 3, `бот с максимальными героями выиграл ${wins} из 4`);
 });
