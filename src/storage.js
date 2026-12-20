@@ -24,3 +24,12 @@ export function loadProgress() {
 export function saveProgress(p) {
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* приватный режим — играем без сохранения */ }
 }
+
+// Просим браузер не стирать прогресс, когда ему не хватает места (Chrome/Android, Firefox, Safari 17+).
+// Safari на iPhone всё равно может стереть данные сайта, если в игру не заходили 7 дней;
+// игра, добавленная на экран «Домой», под это правило не попадает.
+export function keepProgress() {
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch { /* старый браузер */ }
+}
