@@ -1,7 +1,8 @@
 // Прогресс игрока хранится только в этом браузере (localStorage). Если хранилище недоступно, игра работает без сохранения.
 const KEY = 'shomrei-yerushalayim-v1';
 
-const DEFAULTS = { coins: 0, levels: {}, bestWave: 0, tutorialDone: false, sound: true, music: true };
+const DEFAULTS = { coins: 0, levels: {}, bestWave: 0, tutorialDone: false, sound: true, music: true, difficulty: 'normal' };
+const DIFFICULTIES = ['easy', 'normal', 'legion'];
 
 export function loadProgress() {
   try {
@@ -15,6 +16,7 @@ export function loadProgress() {
       tutorialDone: !!data.tutorialDone,
       sound: data.sound !== false,
       music: data.music !== false,
+      difficulty: DIFFICULTIES.includes(data.difficulty) ? data.difficulty : 'normal',
     };
   } catch {
     return { ...DEFAULTS, levels: {} };

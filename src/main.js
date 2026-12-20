@@ -6,6 +6,7 @@ import { unlock, setSound, setMusic, sfx, startMusic, stopMusic } from './audio/
 import { buildMenu, refreshMenu } from './screens/menu.js';
 import { showHero } from './screens/hero.js';
 import { showFoes } from './screens/foes.js';
+import { chooseDifficulty } from './screens/difficulty.js';
 import { startBattle } from './screens/battle.js';
 import { $, show } from './ui/dom.js';
 import { CARD_ORDER, MAX_LEVEL } from './data/cards.js';
@@ -75,7 +76,7 @@ async function boot() {
   sfx.click();
   buildMenu(game, {
     onHero: (id) => { sfx.click(); showHero(game, id, { onBack: goMenu, onUpgrade: save }); },
-    onPlay: () => { sfx.click(); stopMusic(); startBattle(game, { onExit: goMenu, save }); },
+    onPlay: () => { sfx.click(); chooseDifficulty(game, { save, onPick: () => { stopMusic(); startBattle(game, { onExit: goMenu, save }); } }); },
     onFoes: () => { sfx.click(); showFoes({ onBack: goMenu }); },
     onSound: () => { game.progress.sound = !game.progress.sound; applyAudioPrefs(); save(); sfx.click(); },
     onMusic: () => {

@@ -197,6 +197,14 @@ button { font-family: inherit; cursor: pointer; border: none; color: inherit; }
 .overlay .panel p { font-size: 30px; line-height: 1.45; margin: 0 0 10px; }
 .overlay .panel h1 { font-size: 64px; margin: 0 0 12px; color: var(--gold); text-shadow: 0 4px 0 rgba(0,0,0,0.4); }
 .overlay .panel h2 { font-size: 46px; margin: 0 0 10px; }
+.diff-list { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
+.diff-btn { display: block; width: 100%; padding: 18px 20px; border: 4px solid rgba(255,255,255,0.25); border-radius: 22px; color: #fff; font-family: inherit; cursor: pointer; text-align: center; }
+.diff-btn b { display: block; font-size: 42px; }
+.diff-btn span { display: block; font-size: 26px; opacity: 0.9; margin-top: 4px; }
+.diff-btn.easy { background: linear-gradient(#3fae5a, #1f7a36); }
+.diff-btn.normal { background: linear-gradient(#4f8ff0, #1f56b8); }
+.diff-btn.legion { background: linear-gradient(#d0383a, #7a1014); }
+.diff-btn.on { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242,193,78,0.4); }
 .result-coins { color: var(--gold); font-weight: 900; }
 .result-best { color: #7dffa0; font-weight: 900; }
 #versus img { width: 100%; height: 100%; object-fit: cover; animation: zoomIn 1.8s ease-out; }
