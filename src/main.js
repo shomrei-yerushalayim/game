@@ -8,9 +8,20 @@ import { showHero } from './screens/hero.js';
 import { showFoes } from './screens/foes.js';
 import { startBattle } from './screens/battle.js';
 import { $, show } from './ui/dom.js';
+import { CARD_ORDER, MAX_LEVEL } from './data/cards.js';
 
 const app = $('#app');
 export const game = { progress: loadProgress() };
+
+// Восстановление после сброса прогресса браузером: адрес с #restore-max даёт всем героям
+// максимальный уровень и отмечает обучение пройденным. Один раз — потом ссылка очищается.
+if (location.hash === '#restore-max') {
+  for (const id of CARD_ORDER) game.progress.levels[id] = Math.max(game.progress.levels[id] || 1, MAX_LEVEL);
+  game.progress.tutorialDone = true;
+  saveProgress(game.progress);
+  history.replaceState(null, '', location.pathname + location.search);
+}
+window.addEventListener('hashchange', () => { if (location.hash === '#restore-max') location.reload(); });
 
 // Поле 720×1280 масштабируется под любой экран без прокрутки.
 function fit() {

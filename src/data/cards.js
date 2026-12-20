@@ -49,6 +49,6 @@ export const CARD_ORDER = [
 ];
 
 // Прокачка: уровни 1–5, +10% к здоровью, урону и лечению за уровень.
-export const MAX_LEVEL = 5;
+export const MAX_LEVEL = 6;
 export const levelMul = (level) => 1 + 0.1 * (level - 1);
 export const upgradeCost = (level) => 40 * level; // цена перехода с level на level+1
