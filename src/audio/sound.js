@@ -1,9 +1,8 @@
-// Звук синтезируется прямо в браузере (Web Audio), без файлов и лицензий.
+// Звуковые эффекты синтезируются прямо в браузере (Web Audio); музыка — файл, см. ниже.
 // Телефоны разрешают звук только после первого касания, поэтому unlock() вызывается по нажатию.
 let ctx = null;
 let master = null;
 let musicGain = null;
-let musicTimer = null;
 const state = { sound: true, music: true };
 
 export function unlock() {
@@ -93,21 +92,54 @@ export const sfx = {
   coin() { if (!state.sound) return; tone({ freq: 988, dur: 0.1, type: 'square', vol: 0.08 }); tone({ freq: 1319, dur: 0.2, type: 'square', vol: 0.08, delay: 0.08 }); },
 };
 
-// Простая музыка: мелодия в ладу «фригийский доминантный» (звучит по-восточному) поверх баса.
-const SCALE = [0, 1, 4, 5, 7, 8, 10, 12];
-const MELODY = [0, 2, 3, 4, 3, 2, 1, 0, 4, 5, 6, 7, 6, 4, 3, 2, 0, 1, 2, 4, 5, 4, 2, 1, 2, 3, 4, 2, 1, 0, 0, -1];
-export function startMusic(tempo = 0.28) {
-  if (!ctx || !state.music || musicTimer) return;
-  let i = 0;
-  const base = 293.66; // ре
-  const tick = () => {
-    if (!state.music) return;
-    const n = MELODY[i % MELODY.length];
-    if (n >= 0) tone({ freq: base * Math.pow(2, SCALE[n] / 12), dur: tempo * 0.9, type: 'triangle', vol: 0.5, out: musicGain });
-    if (i % 4 === 0) tone({ freq: base / 2 * (i % 16 < 8 ? 1 : Math.pow(2, 5 / 12)), dur: tempo * 3.5, type: 'sine', vol: 0.6, out: musicGain });
-    if (i % 2 === 0) noise({ dur: 0.04, vol: 0.03, freq: 900 });
-    i++;
-  };
-  musicTimer = setInterval(tick, tempo * 1000);
+// Музыка — трек «Crowns and Claymores» (сделан Стасом в Gemini), файл assets/audio/music.mp3.
+// Играет через <audio> и подключён к Web Audio, чтобы громкость работала и на iPhone
+// (там у <audio> свойство volume не действует). Файл начинает качаться только после первого касания,
+// чтобы не тормозить загрузку игры. Пауза в меню/бою продолжает трек с того же места.
+const MUSIC_SRC = 'assets/audio/music.mp3';
+const MUSIC_VOL = { menu: 0.5, battle: 0.38 }; // в бою потише, чтобы были слышны удары
+let musicEl = null;
+let musicWanted = false;
+
+function ensureMusic() {
+  if (musicEl || !ctx) return musicEl;
+  musicEl = new Audio();
+  musicEl.loop = true;
+  musicEl.preload = 'auto';
+  musicEl.setAttribute('playsinline', '');
+  musicEl.src = MUSIC_SRC;
+  try {
+    ctx.createMediaElementSource(musicEl).connect(musicGain);
+  } catch {
+    musicEl.volume = 0.25; // старый браузер без Web Audio для <audio> — играем напрямую
+  }
+  return musicEl;
 }
-export function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+
+function playMusicEl() {
+  if (!musicEl || !musicWanted || !state.music || document.hidden) return;
+  resumeAudio();
+  const p = musicEl.play();
+  if (p && p.catch) p.catch(() => {}); // браузер не разрешил без касания — повторим на следующем касании
+}
+
+export function startMusic(mode = 'menu') {
+  if (!ctx || !state.music) return;
+  ensureMusic();
+  musicWanted = true;
+  if (musicGain) musicGain.gain.setTargetAtTime(MUSIC_VOL[mode] ?? MUSIC_VOL.menu, ctx.currentTime, 0.05);
+  playMusicEl();
+}
+export function stopMusic() {
+  musicWanted = false;
+  if (musicEl) musicEl.pause();
+}
+
+if (typeof document !== 'undefined') {
+  // Свернули браузер — музыка молчит; вернулись или коснулись экрана — продолжаем, если она нужна.
+  document.addEventListener('visibilitychange', () => {
+    if (!musicEl) return;
+    if (document.hidden) musicEl.pause(); else playMusicEl();
+  });
+  for (const type of ['pointerdown', 'touchend']) document.addEventListener(type, () => { if (musicEl && musicWanted && musicEl.paused) playMusicEl(); }, { passive: true, capture: true });
+}
