@@ -103,7 +103,7 @@ class Battle {
     this.paused = false;
     this.running = true;
     this.last = performance.now();
-    if (this.game.progress.music) startMusic(0.24);
+    if (this.game.progress.music) startMusic('battle');
     if (!this.raf) this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 
