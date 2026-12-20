@@ -8,9 +8,21 @@ import { showHero } from './screens/hero.js';
 import { showFoes } from './screens/foes.js';
 import { startBattle } from './screens/battle.js';
 import { $, show } from './ui/dom.js';
+import { CARD_ORDER, MAX_LEVEL } from './data/cards.js';
 
 const app = $('#app');
 export const game = { progress: loadProgress() };
+
+// Восстановление после сброса прогресса браузером (20.12.2026): адрес с #restore-6 поднимает всех героев
+// до 6-го уровня (кто выше — не трогает) и отмечает обучение пройденным. Потом ссылка очищается.
+const RESTORE_LEVEL = 6;
+if (location.hash === '#restore-6') {
+  for (const id of CARD_ORDER) game.progress.levels[id] = Math.min(MAX_LEVEL, Math.max(game.progress.levels[id] || 1, RESTORE_LEVEL));
+  game.progress.tutorialDone = true;
+  saveProgress(game.progress);
+  history.replaceState(null, '', location.pathname + location.search);
+}
+window.addEventListener('hashchange', () => { if (location.hash === '#restore-6') location.reload(); });
 
 // Поле 720×1280 масштабируется под любой экран без прокрутки.
 function fit() {
