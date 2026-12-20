@@ -8,7 +8,7 @@ export const IMAGES = {
 };
 for (const id of CARD_ORDER) IMAGES[id] = `assets/characters/${id}.png`;
 // Необязательные картинки врагов: если файла нет, враг рисуется кодом.
-for (const id of ['legionary', 'archer', 'centurion', 'cavalry', 'ballista', 'titus']) IMAGES[`enemy-${id}`] = `assets/enemies/${id}.png`;
+for (const id of ['legionary', 'archer', 'centurion', 'cavalry', 'ballista', 'julianus', 'onager', 'titus']) IMAGES[`enemy-${id}`] = `assets/enemies/${id}.png`;
 
 export const img = {};
 

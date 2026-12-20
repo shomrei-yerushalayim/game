@@ -135,8 +135,9 @@ function romanToken(type, r) {
   g.fillRect(0, 0, size, size);
   if (custom) {
     // Портрет 512×512, лицо около 58% высоты: увеличиваем и центрируем по лицу.
-    const size = type === 'ballista' ? r * 2.3 : r * 2.7;
-    const fy = type === 'ballista' ? 0.5 : 0.56;
+    const machine = type === 'ballista' || type === 'onager';
+    const size = type === 'onager' ? r * 2 : machine ? r * 2.3 : r * 2.7;
+    const fy = machine ? 0.5 : 0.56;
     g.drawImage(custom, cx - size / 2, cx - size * fy, size, size);
   } else if (s.extra === 'ballista') {
     g.fillStyle = '#c69a5a'; g.fillRect(0, 0, size, size);
