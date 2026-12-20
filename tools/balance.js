@@ -6,7 +6,7 @@ const lvl = Number(process.argv[2] || 1);
 const levels = Object.fromEntries(CARD_ORDER.map((id) => [id, lvl]));
 let wins = 0; const reached = [];
 for (let seed = 1; seed <= 20; seed++) {
-  const sim = autoPlay(createSim({ deckIds: CARD_ORDER, seed, levels }), 900);
+  const sim = autoPlay(createSim({ deckIds: CARD_ORDER, seed, levels }), 1500);
   if (sim.state === 'won') wins++;
   reached.push(sim.wavesCleared + (sim.state === 'won' ? '*' : '') + ':' + Math.round(sim.temple.hp) + ':' + Math.round(sim.t));
 }
