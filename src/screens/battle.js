@@ -23,7 +23,7 @@ class Battle {
     this.game = game;
     this.onExit = onExit;
     this.save = save;
-    this.sim = createSim({ deckIds: CARD_ORDER, levels: { ...game.progress.levels }, seed: (Date.now() % 100000) + 1 });
+    this.sim = createSim({ deckIds: CARD_ORDER, levels: { ...game.progress.levels }, seed: (Date.now() % 100000) + 1, difficulty: game.progress.difficulty });
     this.canvas = $('#arena');
     this.renderer = makeRenderer(this.canvas);
     this.view = { dragCard: null, dragPos: null, dt: 0 };
@@ -164,6 +164,7 @@ class Battle {
           this.banner(e.boss ? T.bossWave : T.waveStart(e.wave, WAVES.length), e.boss, 2.2);
           break;
         case 'boss': sfx.boss(); break;
+        case 'miniBoss': sfx.boss(); this.banner(T.miniBoss[e.enemy], true, 2.4); break;
         case 'waveCleared':
           sfx.cleared();
           this.banner(T.waveCleared(e.coins), false, 2.2);
@@ -187,7 +188,7 @@ class Battle {
     let label;
     if (w.phase === 'countdown') label = `${T.nextWaveIn(Math.ceil(w.timer))}`;
     else if (w.phase === 'break') label = `${T.nextWaveIn(Math.ceil(w.timer))}`;
-    else label = `${T.wave} ${w.index + 1} ${T.of} ${WAVES.length}`;
+    else label = `${T.wave} ${w.index + 1} ${T.of} ${WAVES.length} · ${T.difficulty[s.difficulty].name}`;
     if (this.waveText !== label) { $('#wave-label').textContent = label; this.waveText = label; }
     const coins = String(s.coinsEarned);
     if (this.coinsText !== coins) { $('#battle-coins').textContent = coins; this.coinsText = coins; }

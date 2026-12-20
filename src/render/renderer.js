@@ -111,6 +111,8 @@ const ROMAN_STYLE = {
   centurion: { ring: '#6d0f14', crest: '#e8e8e8', extra: 'shield', wideCrest: true },
   cavalry: { ring: '#7a4a1e', crest: '#d42020', extra: 'horse' },
   ballista: { ring: '#5b3b1c', crest: null, extra: 'ballista' },
+  julianus: { ring: '#a07810', crest: '#f2c14e', extra: 'shield', wideCrest: true },
+  onager: { ring: '#3d2810', crest: null, extra: 'ballista' },
   titus: { ring: '#5a1a7a', crest: null, extra: 'laurel' },
 };
 
@@ -198,6 +200,18 @@ function drawUnit(ctx, e, simT, now) {
     ctx.strokeStyle = 'rgba(255,215,0,0.35)'; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -now * 20; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.5, e.def.aura.radius, e.def.aura.radius * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
+  }
+  if (e.def?.shieldAura) {
+    // Щит Юлиана: римляне внутри круга получают меньше урона.
+    ctx.save();
+    ctx.fillStyle = 'rgba(200,40,40,0.08)';
+    ctx.strokeStyle = 'rgba(230,60,60,0.45)'; ctx.setLineDash([10, 8]); ctx.lineDashOffset = now * 20; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.5, e.def.shieldAura.radius, e.def.shieldAura.radius * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  if (e.shield > 0) {
+    ctx.strokeStyle = 'rgba(240,90,90,0.7)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.55, e.r * 1.05, e.r * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
   }
   if (e.inspired || e.shofarBoost > 0 || e.charged) {
     const col = e.charged ? '255,110,50' : '255,215,0';

@@ -12,6 +12,8 @@ export function showFoes({ onBack }) {
   const card = el('div', 'hero-card-big');
   const items = [
     { key: 'legion', token: 'legionary', list: ['legionary', 'archer', 'centurion', 'cavalry', 'ballista'] },
+    { key: 'julianus', token: 'julianus' },
+    { key: 'onager', token: 'onager' },
     { key: 'titus', token: 'titus' },
   ];
   for (const it of items) {

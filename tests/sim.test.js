@@ -5,9 +5,10 @@ import { createSim, step, deploy, canDeploy, drainEvents } from '../src/engine/s
 import { makeDeck, playFromHand } from '../src/engine/deck.js';
 import { makeRng } from '../src/engine/rng.js';
 import { nextWaypoint, inDeployZone } from '../src/engine/geometry.js';
-import { CARD_ORDER, CARDS, MAX_LEVEL } from '../src/data/cards.js';
+import { CARD_ORDER, CARDS, MAX_LEVEL, upgradeCost } from '../src/data/cards.js';
+import { ENEMIES } from '../src/data/enemies.js';
 import { ARENA } from '../src/data/arena.js';
-import { ELIXIR, WAVES, WAVE_RULES } from '../src/data/waves.js';
+import { ELIXIR, WAVES, WAVE_RULES, DIFFICULTY } from '../src/data/waves.js';
 import { autoPlay } from '../tools/bot.js';
 
 const run = (sim, seconds) => { for (let i = 0; i < seconds * 30; i++) step(sim); };
@@ -95,12 +96,52 @@ test('15 волн: Тит на последней, каждая волна сл�
   for (let n = 2; n <= 15; n++) assert.ok(WAVE_RULES.coinsPerWave(n) > WAVE_RULES.coinsPerWave(n - 1));
 });
 
-test('бот с героями 1 уровня проходит часть волн, с прокачанными — побеждает Тита', () => {
-  const play = (lvl, seed) => autoPlay(createSim({ deckIds: CARD_ORDER, seed, levels: Object.fromEntries(CARD_ORDER.map((id) => [id, lvl])) }), 1500);
+test('мини-боссы: Юлиан на 5-й волне, Большая машина на 10-й', () => {
+  const has = (i, t) => WAVES[i].units.some(([u]) => u === t);
+  WAVES.forEach((w, i) => {
+    assert.equal(has(i, 'julianus'), i === 4, `Юлиан только в 5-й (волна ${i + 1})`);
+    assert.equal(has(i, 'onager'), i === 9, `машина только в 10-й (волна ${i + 1})`);
+  });
+});
+
+test('щит Юлиана: римляне рядом с ним защищены, далеко — нет', () => {
+  const sim = createSim({ deckIds: CARD_ORDER, waves: [{ units: [['legionary', 2], ['julianus', 1]] }] });
+  run(sim, 8 + 4);
+  const [near, far] = sim.entities.filter((e) => e.enemy === 'legionary');
+  const jul = sim.entities.find((e) => e.enemy === 'julianus');
+  near.x = jul.x + 40; near.y = jul.y;
+  far.x = jul.x + 300; far.y = jul.y;
+  step(sim);
+  assert.equal(near.shield, ENEMIES.julianus.shieldAura.armor);
+  assert.equal(far.shield, 0);
+});
+
+test('сложность: на «Легионе» римляне крепче и монет больше, на лёгкой — наоборот', () => {
+  const first = (difficulty) => {
+    const sim = createSim({ deckIds: CARD_ORDER, difficulty, waves: [{ units: [['legionary', 4]], hpMul: 1 }] });
+    run(sim, 12);
+    return sim;
+  };
+  const e = first('easy'); const n = first('normal'); const l = first('legion');
+  const hp = (s) => s.entities.find((x) => x.team === 'enemy').maxHp;
+  assert.ok(hp(e) < hp(n) && hp(n) < hp(l));
+  assert.ok(DIFFICULTY.easy.coinMul < DIFFICULTY.normal.coinMul && DIFFICULTY.normal.coinMul < DIFFICULTY.legion.coinMul);
+  assert.equal(createSim({ deckIds: CARD_ORDER, difficulty: 'хакер' }).difficulty, 'normal');
+});
+
+test('прокачка: уровни 7–10 заметно дороже первых', () => {
+  assert.equal(upgradeCost(1), 40);
+  assert.equal(upgradeCost(5), 200);
+  assert.ok(upgradeCost(6) >= 300);
+  for (let l = 6; l < MAX_LEVEL; l++) assert.ok(upgradeCost(l) - upgradeCost(l - 1) >= 100);
+});
+
+test('бот: новичок на лёгкой проходит часть игры, прокачанный на обычной побеждает Тита', () => {
+  const play = (lvl, seed, difficulty) => autoPlay(createSim({ deckIds: CARD_ORDER, seed, difficulty, levels: Object.fromEntries(CARD_ORDER.map((id) => [id, lvl])) }), 1500);
   let cleared = 0;
-  for (let seed = 1; seed <= 4; seed++) cleared += play(1, seed).wavesCleared;
-  assert.ok(cleared / 4 >= 5, `новичок проходит в среднем ${cleared / 4} волн`);
+  for (let seed = 1; seed <= 4; seed++) cleared += play(1, seed, 'easy').wavesCleared;
+  assert.ok(cleared / 4 >= 8, `новичок на лёгкой проходит в среднем ${cleared / 4} волн`);
   let wins = 0;
-  for (let seed = 1; seed <= 4; seed++) if (play(MAX_LEVEL, seed).state === 'won') wins++;
+  for (let seed = 1; seed <= 4; seed++) if (play(MAX_LEVEL, seed, 'normal').state === 'won') wins++;
   assert.ok(wins >= 3, `бот с максимальными героями выиграл ${wins} из 4`);
 });

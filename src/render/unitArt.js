@@ -19,6 +19,9 @@ const LOOKS = {
   archer: { skin: '#d9a070', body: '#a7552a', legs: '#6b4a2e', weapon: 'bow', head: 'cap', quiver: true, brows: true },
   centurion: { skin: '#e8b48e', body: '#b71c1c', armor: '#b8bcc4', legs: '#7a4a2a', cape: '#9e1a1a', weapon: 'gladius', off: 'scutum', head: 'galea', crest: '#e8e8e8', wide: true, brows: true },
   cavalry: { skin: '#e8b48e', body: '#b71c1c', armor: '#c9ccd2', legs: '#7a4a2a', cape: '#9e1a1a', weapon: 'spear', head: 'galea', crest: '#d42020', horse: true, brows: true },
+  ballista: {}, // машины рисует drawBallista
+  onager: {},
+  julianus: { skin: '#e8b48e', body: '#7a1010', armor: '#e3b23c', legs: '#5a3420', cape: '#6d0f14', weapon: 'gladius', off: 'scutum', head: 'galea', crest: '#f2c14e', wide: true, brows: true },
   titus: { skin: '#efc29a', body: '#5b1f86', trim: '#f2c14e', armor: '#e3b23c', legs: '#3d1a5a', cape: '#b71c1c', weapon: 'gladius', head: 'laurel', hair: '#4a2e1a', brows: true },
 };
 
@@ -70,7 +73,7 @@ export function drawUnitFigure(ctx, e, simT, t) {
   const fx = e.x;
   const fy = e.y + e.r * 0.55;
   // тень на земле (не падает вместе с героем)
-  const shR = e.enemy === 'ballista' || look.horse ? 1.25 : 0.85;
+  const shR = e.enemy === 'ballista' || e.enemy === 'onager' || look.horse ? 1.25 : 0.85;
   ctx.fillStyle = `rgba(15,35,10,${0.32 * alpha})`;
   ctx.beginPath(); ctx.ellipse(fx, fy, e.r * shR * (1 - drop / 300), e.r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -84,7 +87,7 @@ export function drawUnitFigure(ctx, e, simT, t) {
   g.translate(0, -bob);
   g.lineJoin = 'round';
   g.lineCap = 'round';
-  if (e.enemy === 'ballista') drawBallista(g, e, p, t);
+  if (e.enemy === 'ballista' || e.enemy === 'onager') drawBallista(g, e, p, t);
   else if (look.horse) drawRider(g, look, p, walk, t, e);
   else drawPerson(g, look, p, walk, e, t);
   g.restore();
@@ -433,7 +436,10 @@ function drawBallista(g, e, p, t) {
   g.beginPath(); rr(g, -6, -40, 12, 22, 3); fillShaded(g, '#8b5a2b', -40, -18, { line: 2.4 });
   // ложе со стрелой
   g.beginPath(); rr(g, -4, -36, 34, 6, 2); fillShaded(g, '#b67c47', -36, -30, { line: 2 });
-  if (p.since > 0.6) {
+  if (p.since > 0.6 && e.enemy === 'onager') {
+    // Большая машина мечет белые камни
+    g.beginPath(); g.arc(24, -38, 7, 0, Math.PI * 2); fillShaded(g, '#f4f1e8', -45, -31, { line: 2 });
+  } else if (p.since > 0.6) {
     g.strokeStyle = '#3a2a1a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-2, -33); g.lineTo(30, -33); g.stroke();
     g.fillStyle = '#c9ccd2'; g.beginPath(); g.moveTo(30, -36); g.lineTo(37, -33); g.lineTo(30, -30); g.closePath(); g.fill();
   }

@@ -1,7 +1,7 @@
 // Симуляция боя. Не знает про экран и звук: всё, что видно и слышно, уходит в sim.events.
 import { CARDS, levelMul } from '../data/cards.js';
 import { ENEMIES, TEMPLE_HP } from '../data/enemies.js';
-import { WAVES, WAVE_RULES, ELIXIR } from '../data/waves.js';
+import { WAVES, WAVE_RULES, ELIXIR, DIFFICULTY } from '../data/waves.js';
 import { ARENA } from '../data/arena.js';
 import { makeRng } from './rng.js';
 import { makeDeck, playFromHand } from './deck.js';
@@ -10,10 +10,12 @@ import { dist, gap, aimPoint, nextWaypoint, inDeployZone, clampPosition, distToR
 export const STEP = 1 / 30;
 const MAX_ENTITIES = 90;
 
-export function createSim({ deckIds, levels = {}, seed = 1, waves = WAVES } = {}) {
+export function createSim({ deckIds, levels = {}, seed = 1, waves = WAVES, difficulty = 'normal' } = {}) {
   const rng = makeRng(seed);
   const sim = {
     t: 0,
+    difficulty: DIFFICULTY[difficulty] ? difficulty : 'normal',
+    diff: DIFFICULTY[difficulty] || DIFFICULTY.normal,
     rng,
     levels,
     waves,
@@ -122,14 +124,14 @@ function buildTower(sim, u) {
 
 function spawnEnemy(sim, type) {
   const def = ENEMIES[type];
-  const hpMul = sim.waves[sim.wave.index]?.hpMul || 1;
+  const hpMul = (sim.waves[sim.wave.index]?.hpMul || 1) * sim.diff.hpMul;
   const s = ARENA.spawn;
   const x = s.x1 + sim.rng() * (s.x2 - s.x1);
   return addEntity(sim, {
     team: 'enemy', kind: 'unit', enemy: type, def,
-    x, y: s.y + (sim.rng() - 0.5) * 40, r: def.r, hp: def.hp * hpMul, maxHp: def.hp * hpMul, dmg: def.dmg * (1 + (hpMul - 1) / 2),
+    x, y: s.y + (sim.rng() - 0.5) * 40, r: def.r, hp: def.hp * hpMul, maxHp: def.hp * hpMul, dmg: def.dmg * (1 + ((sim.waves[sim.wave.index]?.hpMul || 1) - 1) / 2) * sim.diff.dmgMul,
     range: def.range, rate: def.rate, speed: def.speed, sight: def.sight,
-    splash: def.splash || 0, armor: 0, projectile: def.projectile, targets: def.targets, boss: !!def.boss,
+    splash: def.splash || 0, armor: def.armor || 0, projectile: def.projectile, targets: def.targets, boss: !!def.boss, miniBoss: !!def.miniBoss,
   });
 }
 
@@ -141,9 +143,14 @@ function updateWaves(sim, dt) {
       w.index++;
       const def = sim.waves[w.index];
       w.queue = [];
-      for (const [type, n] of def.units) for (let i = 0; i < n; i++) w.queue.push(type);
+      const bosses = [];
+      for (const [type, n] of def.units) {
+        const big = ENEMIES[type].boss || ENEMIES[type].miniBoss;
+        const count = big ? n : Math.max(1, Math.round(n * sim.diff.countMul));
+        for (let i = 0; i < count; i++) (big ? bosses : w.queue).push(type);
+      }
       // Босс выходит после первой пачки, чтобы было время подготовиться.
-      if (def.boss) { w.queue = w.queue.filter((q) => q !== 'titus'); w.queue.splice(3, 0, 'titus'); }
+      w.queue.splice(3, 0, ...bosses);
       w.phase = 'spawning';
       w.spawnTimer = 0;
       emit(sim, 'waveStart', { wave: w.index + 1, boss: !!def.boss });
@@ -153,7 +160,8 @@ function updateWaves(sim, dt) {
     if (w.spawnTimer <= 0 && w.queue.length) {
       const type = w.queue.shift();
       spawnEnemy(sim, type);
-      if (type === 'titus') emit(sim, 'boss', {});
+      if (ENEMIES[type].boss) emit(sim, 'boss', {});
+      else if (ENEMIES[type].miniBoss) emit(sim, 'miniBoss', { enemy: type });
       w.spawnTimer = WAVE_RULES.spawnGap;
     }
     if (!w.queue.length) w.phase = 'fighting';
@@ -161,11 +169,11 @@ function updateWaves(sim, dt) {
     if (!sim.entities.some((e) => e.alive && e.team === 'enemy')) {
       const n = w.index + 1;
       sim.wavesCleared = n;
-      const coins = WAVE_RULES.coinsPerWave(n);
+      const coins = Math.round(WAVE_RULES.coinsPerWave(n) * sim.diff.coinMul);
       sim.coinsEarned += coins;
       emit(sim, 'waveCleared', { wave: n, coins });
       if (n >= sim.waves.length) {
-        sim.coinsEarned += WAVE_RULES.winBonus;
+        sim.coinsEarned += Math.round(WAVE_RULES.winBonus * sim.diff.coinMul);
         sim.state = 'won';
         emit(sim, 'won', {});
       } else {
@@ -204,7 +212,7 @@ function pickTarget(sim, u) {
 
 function damage(sim, attacker, target, amount) {
   if (!target.alive) return;
-  const real = amount * (1 - (target.armor || 0));
+  const real = amount * (1 - Math.max(target.armor || 0, target.shield || 0));
   target.hp -= real;
   target.hitFlash = 0.15;
   if (target.hp <= 0) kill(sim, target, attacker);
@@ -369,7 +377,16 @@ function applyAuras(sim) {
     e.buffs.dmg = 1;
     e.buffs.speed = 1;
     e.inspired = false;
+    e.shield = 0;
     if (e.shofarBoost > 0 && e.team === 'player') e.buffs.dmg *= CARDS['shofar-blower'].pulse.dmgBoost;
+  }
+  // Юлиан держит щит над римлянами рядом с собой (сам он и так в броне).
+  for (const j of sim.entities) {
+    if (!j.alive || !j.def?.shieldAura) continue;
+    const a = j.def.shieldAura;
+    for (const e of sim.entities) {
+      if (e.alive && e.team === 'enemy' && e !== j && dist(j.x, j.y, e.x, e.y) <= a.radius) e.shield = a.armor;
+    }
   }
   for (const m of sim.entities) {
     if (!m.alive || m.def?.ability !== 'mayorAura') continue;
