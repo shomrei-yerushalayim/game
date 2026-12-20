@@ -48,7 +48,8 @@ export const CARD_ORDER = [
   'mayor', 'menorah-light', 'suleiman', 'herod',
 ];
 
-// Прокачка: уровни 1–5, +10% к здоровью, урону и лечению за уровень.
-export const MAX_LEVEL = 6;
+// Прокачка: уровни 1–10, +10% к здоровью, урону и лечению за уровень (10-й почти вдвое сильнее 1-го).
+// Прокачка с 1-го до 10-го стоит 1800 монет на героя; полный проход 15 волн даёт 750.
+export const MAX_LEVEL = 10;
 export const levelMul = (level) => 1 + 0.1 * (level - 1);
 export const upgradeCost = (level) => 40 * level; // цена перехода с level на level+1

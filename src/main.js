@@ -13,15 +13,16 @@ import { CARD_ORDER, MAX_LEVEL } from './data/cards.js';
 const app = $('#app');
 export const game = { progress: loadProgress() };
 
-// Восстановление после сброса прогресса браузером: адрес с #restore-max даёт всем героям
-// максимальный уровень и отмечает обучение пройденным. Один раз — потом ссылка очищается.
-if (location.hash === '#restore-max') {
-  for (const id of CARD_ORDER) game.progress.levels[id] = Math.max(game.progress.levels[id] || 1, MAX_LEVEL);
+// Восстановление после сброса прогресса браузером (20.12.2026): адрес с #restore-6 поднимает всех героев
+// до 6-го уровня (кто выше — не трогает) и отмечает обучение пройденным. Потом ссылка очищается.
+const RESTORE_LEVEL = 6;
+if (location.hash === '#restore-6') {
+  for (const id of CARD_ORDER) game.progress.levels[id] = Math.min(MAX_LEVEL, Math.max(game.progress.levels[id] || 1, RESTORE_LEVEL));
   game.progress.tutorialDone = true;
   saveProgress(game.progress);
   history.replaceState(null, '', location.pathname + location.search);
 }
-window.addEventListener('hashchange', () => { if (location.hash === '#restore-max') location.reload(); });
+window.addEventListener('hashchange', () => { if (location.hash === '#restore-6') location.reload(); });
 
 // Поле 720×1280 масштабируется под любой экран без прокрутки.
 function fit() {
